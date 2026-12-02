@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>{{ app_name }}</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" />
+  <link rel="stylesheet" href="/static/css/style.css" />
+  <link rel="icon" href="/static/images/logo.svg" type="image/svg+xml" />
+</head>
+<body>
+  <div class="app-shell">
+    <div class="sidebar-backdrop" id="sidebarBackdrop"></div>
+    <aside class="sidebar" id="sidebar">
+      <div class="brand">
+        <img src="/static/images/logo.svg" alt="لوگو" width="42" height="42" />
+        <div>
+          <strong>{{ app_name }}</strong>
+          <span>یادگیری با گفتگو</span>
+        </div>
+      </div>
+
+      <button class="btn btn-primary btn-block" id="newChatBtn" type="button">گفتگوی جدید</button>
+
+      <section class="sidebar-section">
+        <h2>حالت یادگیری</h2>
+        <div class="mode-list" role="tablist">
+          <button class="mode-chip active" data-mode="learn" type="button">آموزش</button>
+          <button class="mode-chip" data-mode="practice" type="button">تمرین</button>
+          <button class="mode-chip" data-mode="quiz" type="button">آزمون</button>
+        </div>
+      </section>
+
+      <section class="sidebar-section">
+        <h2>موضوعات ریاضی</h2>
+        <div class="topic-list" id="topicList"></div>
+      </section>
+
+      <section class="sidebar-section grow">
+        <h2>تاریخچه گفتگوها</h2>
+        <div class="history-list" id="historyList"></div>
+      </section>
+    </aside>
+
+    <main class="main">
+      <header class="topbar">
+        <button class="icon-btn" id="menuBtn" type="button" aria-label="منو">☰</button>
+        <div>
+          <h1 id="screenTitle">گفتگو با معلم ریاضی</h1>
+          <p class="muted" id="screenSubtitle">حالت آموزش • موضوع را انتخاب کن</p>
+        </div>
+        <div class="topbar-actions">
+          <button class="btn btn-ghost" id="startQuizBtn" type="button">شروع آزمون</button>
+          <button class="btn btn-ghost" id="clearBtn" type="button">پاک کردن گفتگو</button>
+        </div>
+      </header>
+
+      <section class="chat-window" id="chatWindow" aria-live="polite"></section>
+
+      <form class="composer" id="chatForm">
+        <div class="composer-box">
+          <textarea id="messageInput" rows="1" placeholder="سؤال یا جوابت را بنویس..." maxlength="4000" required></textarea>
+          <button class="send-btn" type="submit" id="sendBtn" aria-label="ارسال">ارسال</button>
+        </div>
+        <p class="composer-hint">Enter برای ارسال • Shift+Enter خط جدید</p>
+      </form>
+    </main>
+  </div>
+
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+  <script defer src="/static/js/app.js"></script>
+</body>
+</html>

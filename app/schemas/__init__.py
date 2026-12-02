@@ -1,0 +1,33 @@
+from app.schemas.api import (
+    ChatHistoryResponse,
+    ChatRequest,
+    ChatResponse,
+    ConversationSummary,
+    ErrorResponse,
+    HealthResponse,
+    Lesson,
+    LessonsResponse,
+    MessageOut,
+    QuizGenerateRequest,
+    QuizGenerateResponse,
+    QuizQuestionPublic,
+    QuizSubmitRequest,
+    QuizSubmitResponse,
+)
+
+__all__ = [
+    "ChatHistoryResponse",
+    "ChatRequest",
+    "ChatResponse",
+    "ConversationSummary",
+    "ErrorResponse",
+    "HealthResponse",
+    "Lesson",
+    "LessonsResponse",
+    "MessageOut",
+    "QuizGenerateRequest",
+    "QuizGenerateResponse",
+    "QuizQuestionPublic",
+    "QuizSubmitRequest",
+    "QuizSubmitResponse",
+]
