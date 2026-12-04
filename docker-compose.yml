@@ -23,8 +23,9 @@ services:
       OPENAI_MODEL: ${OPENAI_MODEL:-gpt-4o-mini}
 
       OLLAMA_BASE_URL: ${OLLAMA_BASE_URL:-http://host.docker.internal:11434/v1}
-      OLLAMA_MODEL: ${OLLAMA_MODEL:-llama3.2}
+      OLLAMA_MODEL: ${OLLAMA_MODEL:-qwen3:8b}
       OLLAMA_API_KEY: ${OLLAMA_API_KEY:-ollama}
+      AI_TIMEOUT_SECONDS: ${AI_TIMEOUT_SECONDS:-180}
 
       LOG_LEVEL: ${LOG_LEVEL:-INFO}
 

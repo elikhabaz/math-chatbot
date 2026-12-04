@@ -329,6 +329,19 @@
 
   async function init() {
     updateSubtitle();
+    async function refreshModelStatus() {
+      try {
+        const status = await api("/api/ai/status");
+        const label = status.provider === "ollama"
+          ? (status.ready ? `مدل محلی آماده است • ${status.model}` : `مدل محلی آماده نیست • ${status.model}`)
+          : status.provider === "openai" ? `مدل آنلاین تنظیم شده • ${status.model}` : "حالت آموزشی داخلی • بدون اتصال به مدل";
+        document.getElementById("modelStatus").textContent = label;
+      } catch (_) {
+        document.getElementById("modelStatus").textContent = "بررسی وضعیت مدل ممکن نشد";
+      }
+    }
+    refreshModelStatus();
+    window.setInterval(refreshModelStatus, 30000);
     await loadLessons();
     await loadHistory();
     await newChat();

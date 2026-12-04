@@ -2,12 +2,14 @@ from __future__ import annotations
 
 import json
 import logging
+import re
 from typing import Protocol
 
 import httpx
 
 from app.config import settings
 from app.core.prompts import SYSTEM_PROMPT, WELCOME_MESSAGE
+from app.services.calculator import CALCULATOR_TOOL, calculate
 from app.services.math_service import (
     Exercise,
     answers_match,
@@ -46,6 +48,8 @@ class OpenAICompatibleProvider:
         self.model = model
 
     async def complete(self, messages: list[dict[str, str]]) -> str:
+        if self.name == "ollama":
+            return await self._ollama_complete(messages)
         url = f"{self.base_url}/chat/completions"
         headers = {"Content-Type": "application/json"}
         if self.api_key:
@@ -55,11 +59,48 @@ class OpenAICompatibleProvider:
             "temperature": 0.4,
             "messages": messages,
         }
-        async with httpx.AsyncClient(timeout=45.0) as client:
+        async with httpx.AsyncClient(timeout=settings.AI_TIMEOUT_SECONDS) as client:
             response = await client.post(url, headers=headers, json=payload)
             response.raise_for_status()
             data = response.json()
         return data["choices"][0]["message"]["content"].strip()
+
+    async def _ollama_complete(self, messages: list[dict[str, str]]) -> str:
+        # Native endpoint keeps reasoning separate and supports calculator calls.
+        base = self.base_url.removesuffix("/v1")
+        conversation = list(messages)
+        async with httpx.AsyncClient(timeout=settings.AI_TIMEOUT_SECONDS) as client:
+            for attempt in range(4):
+                payload = {
+                    "model": self.model, "messages": conversation,
+                    "stream": False, "think": False, "keep_alive": "30m",
+                    "options": {"temperature": 0.3, "num_ctx": 4096, "num_predict": 900},
+                }
+                if attempt < 3:
+                    payload["tools"] = [CALCULATOR_TOOL]
+                response = await client.post(f"{base}/api/chat", json=payload)
+                response.raise_for_status()
+                message = response.json()["message"]
+                calls = message.get("tool_calls") or []
+                if not calls:
+                    reply = re.sub(r"<think>.*?</think>", "", message.get("content", ""), flags=re.S).strip()
+                    if not reply:
+                        raise ValueError("Model returned an empty answer")
+                    return reply
+                conversation.append(message)
+                for call in calls[:4]:
+                    function = call.get("function", {})
+                    try:
+                        if function.get("name") != "calculate":
+                            raise ValueError("ابزار ناشناخته است.")
+                        arguments = function.get("arguments", {})
+                        if isinstance(arguments, str):
+                            arguments = json.loads(arguments)
+                        result = calculate(arguments["expression"])
+                    except (ValueError, KeyError, TypeError) as error:
+                        result = f"خطای محاسبه: {error}"
+                    conversation.append({"role": "tool", "tool_name": function.get("name", "calculate"), "content": result})
+        raise ValueError("Model exceeded calculator call limit")
 
 
 def _openai_provider() -> OpenAICompatibleProvider:

@@ -19,8 +19,9 @@ class Settings(BaseSettings):
     OPENAI_BASE_URL: str = "https://api.openai.com/v1"
     OPENAI_MODEL: str = "gpt-4o-mini"
     OLLAMA_BASE_URL: str = "http://host.docker.internal:11434/v1"
-    OLLAMA_MODEL: str = "llama3.2"
+    OLLAMA_MODEL: str = "qwen3:8b"
     OLLAMA_API_KEY: str = "ollama"
+    AI_TIMEOUT_SECONDS: float = 180.0
 
 
 @lru_cache

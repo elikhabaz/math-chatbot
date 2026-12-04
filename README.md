@@ -53,16 +53,30 @@ AI_PROVIDER=auto
 OPENAI_API_KEY=
 OPENAI_MODEL=gpt-4o-mini
 OLLAMA_BASE_URL=http://host.docker.internal:11434/v1
-OLLAMA_MODEL=llama3.2
+OLLAMA_MODEL=qwen3:8b
+AI_TIMEOUT_SECONDS=180
 ```
 
 If `OPENAI_API_KEY` is empty, the application runs without an external AI model and uses its built-in educational mode.
 
 ### Using Ollama on the Host Machine
 
-1. Install Ollama and pull a model such as `llama3.2`.
+1. Install Ollama and run `ollama pull qwen3:8b` (approximately 5.2 GB download).
 2. Set `AI_PROVIDER=ollama` in the `.env` file.
 3. The container connects to Ollama running on your computer through `host.docker.internal`.
+
+The local teacher uses Ollama's native chat endpoint with thinking disabled and a
+bounded calculator tool. The calculator evaluates arithmetic and fractions exactly,
+including Persian digits, without executing generated code. It does not verify
+the model's interpretation of word problems or every sentence in an explanation.
+The teacher is scoped to primary school, grades 1–6. Keep Ollama running on the host;
+its model files remain on the host, separate from the application's Docker volume.
+No API key is required for this local configuration.
+
+The page displays model availability from `/api/ai/status`. `/health` only checks
+the web application, not model inference. If inference fails, the response explicitly
+announces fallback to the built-in teacher. On CPU, initial responses can take longer;
+`AI_TIMEOUT_SECONDS` controls the model HTTP timeout.
 
 Never hardcode your API key directly into the source code.
 
@@ -76,11 +90,11 @@ docker compose up --build
 
 Once the service has started, the application will be available at:
 
-[http://localhost:8000](http://localhost:8000)
+[http://localhost:18080](http://localhost:18080)
 
 Health check:
 
-[http://localhost:8000/health](http://localhost:8000/health)
+[http://localhost:18080/health](http://localhost:18080/health)
 
 ## Stopping the Application
 
